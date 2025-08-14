@@ -1,0 +1,11 @@
+Flask==3.0.0
+PyPDF2==3.0.1
+transformers==4.40.0
+torch>=2.0.0
+accelerate>=0.20.0
+Werkzeug>=2.3.0
+Jinja2>=3.1.0
+MarkupSafe>=2.1.0
+click>=8.1.0
+itsdangerous>=2.1.0
+blinker>=1.6.0

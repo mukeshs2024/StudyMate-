@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyMate - PDF Analysis</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-graduation-cap"></i>
+                <h1>StudyMate</h1>
+            </div>
+            <div class="file-info">
+                <i class="fas fa-file-pdf"></i>
+                <span>{{ filename }}</span>
+                <a href="/" class="upload-new-btn">
+                    <i class="fas fa-plus"></i>
+                    Upload New PDF
+                </a>
+            </div>
+        </header>
+
+        <main class="features-main">
+            <div class="features-container">
+                <!-- PDF Q&A Section -->
+                <div class="feature-section">
+                    <div class="feature-header">
+                        <i class="fas fa-question-circle"></i>
+                        <h2>Ask Questions</h2>
+                    </div>
+                    <div class="feature-content">
+                        <div class="input-group">
+                            <input type="text" id="question-input" placeholder="Ask a question about your PDF..." class="feature-input">
+                            <button onclick="askQuestion()" class="feature-btn">
+                                <i class="fas fa-search"></i>
+                                Ask
+                            </button>
+                        </div>
+                        <div id="answer-result" class="result-box" style="display: none;">
+                            <h4>Answer:</h4>
+                            <div class="result-content"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PDF Summarization Section -->
+                <div class="feature-section">
+                    <div class="feature-header">
+                        <i class="fas fa-compress-alt"></i>
+                        <h2>Summarize Content</h2>
+                    </div>
+                    <div class="feature-content">
+                        <button onclick="summarizePDF()" class="feature-btn full-width">
+                            <i class="fas fa-file-alt"></i>
+                            Generate Summary
+                        </button>
+                        <div id="summary-result" class="result-box" style="display: none;">
+                            <h4>Summary:</h4>
+                            <div class="result-content"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PDF Explanation Section -->
+                <div class="feature-section">
+                    <div class="feature-header">
+                        <i class="fas fa-lightbulb"></i>
+                        <h2>Explain Concepts</h2>
+                    </div>
+                    <div class="feature-content">
+                        <div class="input-group">
+                            <input type="text" id="explain-input" placeholder="Enter topic to explain (optional)..." class="feature-input">
+                            <button onclick="explainConcept()" class="feature-btn">
+                                <i class="fas fa-lightbulb"></i>
+                                Explain
+                            </button>
+                        </div>
+                        <div id="explain-result" class="result-box" style="display: none;">
+                            <h4>Explanation:</h4>
+                            <div class="result-content"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quiz Generation Section -->
+                <div class="feature-section">
+                    <div class="feature-header">
+                        <i class="fas fa-clipboard-list"></i>
+                        <h2>Generate Quiz</h2>
+                    </div>
+                    <div class="feature-content">
+                        <button onclick="generateQuiz()" class="feature-btn full-width">
+                            <i class="fas fa-question"></i>
+                            Create Quiz
+                        </button>
+                        <div id="quiz-result" class="result-box" style="display: none;">
+                            <h4>Quiz:</h4>
+                            <div class="result-content"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Topic Suggestions Section -->
+                <div class="feature-section">
+                    <div class="feature-header">
+                        <i class="fas fa-lightbulb"></i>
+                        <h2>Related Topics</h2>
+                    </div>
+                    <div class="feature-content">
+                        <button onclick="getSuggestions()" class="feature-btn full-width">
+                            <i class="fas fa-list"></i>
+                            Get Suggestions
+                        </button>
+                        <div id="suggestions-result" class="result-box" style="display: none;">
+                            <h4>Related Topics:</h4>
+                            <div class="result-content"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Translation Section -->
+                <div class="feature-section">
+                    <div class="feature-header">
+                        <i class="fas fa-language"></i>
+                        <h2>Translate Content</h2>
+                    </div>
+                    <div class="feature-content">
+                        <div class="input-group">
+                            <select id="language-select" class="feature-select">
+                                <option value="">Select Language</option>
+                                <option value="Spanish">Spanish</option>
+                                <option value="French">French</option>
+                                <option value="German">German</option>
+                                <option value="Italian">Italian</option>
+                                <option value="Portuguese">Portuguese</option>
+                                <option value="Chinese">Chinese</option>
+                                <option value="Japanese">Japanese</option>
+                                <option value="Korean">Korean</option>
+                                <option value="Arabic">Arabic</option>
+                                <option value="Hindi">Hindi</option>
+                            </select>
+                            <button onclick="translatePDF()" class="feature-btn">
+                                <i class="fas fa-language"></i>
+                                Translate
+                            </button>
+                        </div>
+                        <div id="translate-result" class="result-box" style="display: none;">
+                            <h4>Translation:</h4>
+                            <div class="result-content"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Hidden form to store PDF text -->
+    <form id="hidden-form" style="display: none;">
+        <textarea id="pdf-text">{{ pdf_text }}</textarea>
+    </form>
+
+    <!-- Loading overlay -->
+    <div id="loading-overlay" class="loading-overlay" style="display: none;">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Processing...</p>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
